@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RoadSight – Carte</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+</head>
+<body>
+<header><h1>Carte des obstacles</h1><span id="total"></span><a href="index.html">Accueil</a></header>
+<div id="filters">
+  <select id="fClasse"><option value="">Toutes classes</option><option>nid_de_poule</option><option>fissure</option>
+    <option>debris</option><option>ralentisseur</option></select>
+  <select id="fGrav"><option value="">Toute gravité</option><option value="elevee">Élevée</option>
+    <option value="moyenne">Moyenne</option><option value="faible">Faible</option></select>
+  <select id="fUsager"><option value="voiture">Voiture</option><option value="moto">Moto</option>
+    <option value="velo">Vélo</option><option value="pieton">Piéton</option></select>
+</div>
+<div id="map"></div>
+<script type="module" src="js/map.js"></script>
+</body>
+</html>
