@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -11,20 +11,20 @@
   <a href="#" id="lang">FR / AR</a></header>
 <main>
   <div class="warn" data-i18n="warn"></div>
-  <form id="f" onsubmit="return false">
+  <form id="f">
     <label for="email">E-mail</label><input id="email" type="email" autocomplete="email" required>
     <label for="pw">Mot de passe</label><input id="pw" type="password" minlength="8" autocomplete="current-password" required>
-    <label id="nomRow" hidden>Nom<input id="nom"></label>
+    <label id="nomRow" hidden>Nom<input id="nom" type="text" autocomplete="name"></label>
     <p class="err" id="err" role="alert"></p>
-    <button id="login" data-i18n="login"></button>
-    <button id="reg" class="ghost">Créer un compte</button>
+    <button id="login" type="submit" data-i18n="login">Se connecter</button>
+    <button id="reg" type="button" class="ghost">Créer un compte</button>
   </form>
   <hr>
   <p>Votre position et la caméra arrière seront utilisées pendant la session. Seules les détections
      (image recadrée, classe, position) sont envoyées, jamais la vidéo complète.</p>
-  <label><input type="checkbox" id="consent" style="width:auto"> J'accepte la collecte de ces données.</label>
-  <button id="go" data-i18n="start"></button>
-  <button class="ghost" onclick="location.href='map.html'" data-i18n="map"></button>
+  <label><input type="checkbox" id="consent" class="auto"> J'accepte la collecte de ces données.</label>
+  <button id="go" type="button" data-i18n="start">Démarrer une session</button>
+  <button type="button" class="ghost" id="mapBtn" data-i18n="map">Carte</button>
 </main>
 <script type="module">
 import { api, applyLang, setLang } from './js/common.js';
@@ -36,7 +36,7 @@ const auth = async (path, body) => {
   catch (e) { err(e.message); }
 };
 const v = id => document.getElementById(id).value;
-login.onclick = () => auth('/auth/login', { email: v('email'), password: v('pw') });
+f.onsubmit = e => { e.preventDefault(); auth('/auth/login', { email: v('email'), password: v('pw') }); };
 reg.onclick = () => {
   nomRow.hidden = false;
   if (v('nom')) auth('/auth/register', { nom: v('nom'), email: v('email'), password: v('pw') });
@@ -46,6 +46,7 @@ go.onclick = () => {
   if (!consent.checked) return err('Le consentement est nécessaire.');
   location.href = 'detect.html';
 };
+mapBtn.onclick = () => { location.href = 'map.html'; };
 lang.onclick = e => { e.preventDefault(); setLang(document.documentElement.lang === 'fr' ? 'ar' : 'fr'); };
 </script>
 </body>

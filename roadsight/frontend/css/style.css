@@ -33,3 +33,5 @@ button.ghost{background:transparent;border:2px solid var(--asphalt);color:inheri
 #map{position:absolute;inset:3.2rem 0 0 0}
 #filters{display:flex;gap:.5rem;padding:.4rem .8rem;background:var(--paper);flex-wrap:wrap}
 #filters select{width:auto;padding:.3rem}
+
+input.auto{width:auto}

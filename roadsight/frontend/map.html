@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -11,11 +11,11 @@
 <body>
 <header><h1>Carte des obstacles</h1><span id="total"></span><a href="index.html">Accueil</a></header>
 <div id="filters">
-  <select id="fClasse"><option value="">Toutes classes</option><option>nid_de_poule</option><option>fissure</option>
+  <select id="fClasse" aria-label="Classe"><option value="">Toutes classes</option><option>nid_de_poule</option><option>fissure</option>
     <option>debris</option><option>ralentisseur</option></select>
-  <select id="fGrav"><option value="">Toute gravité</option><option value="elevee">Élevée</option>
+  <select id="fGrav" aria-label="Gravité"><option value="">Toute gravité</option><option value="elevee">Élevée</option>
     <option value="moyenne">Moyenne</option><option value="faible">Faible</option></select>
-  <select id="fUsager"><option value="voiture">Voiture</option><option value="moto">Moto</option>
+  <select id="fUsager" aria-label="Usager"><option value="voiture">Voiture</option><option value="moto">Moto</option>
     <option value="velo">Vélo</option><option value="pieton">Piéton</option></select>
 </div>
 <div id="map"></div>
