@@ -3,6 +3,7 @@
 Détection d'obstacles routiers par la caméra du téléphone (cahier des charges v2.0).
 
 ## Démarrage
+5. Promouvoir le premier admin : `UPDATE users SET role='admin' WHERE email='...';` — ensuite, les rôles se gèrent dans l'espace admin (onglet Utilisateurs).
 1. `cp .env.example .env` et changer les secrets.
 2. Placer le modèle entraîné dans `frontend/models/roadsight.onnx`.
 3. `docker compose up --build` → interface sur http://localhost:8080
@@ -30,3 +31,10 @@ Détection d'obstacles routiers par la caméra du téléphone (cahier des charge
 - Suivi multi-images (tracking) plus fin que le filtre distance/temps actuel.
 - Annotation et collecte d'images tunisiennes ; validation sur 3 téléphones.
 - Vérifier la licence AGPL d'Ultralytics.
+## Espaces par rôle
+| Rôle | Page d'accueil après connexion | Contenu |
+|---|---|---|
+| `conducteur` | `user.html` | Démarrer une session, statistiques et historique personnels, carte en lecture. |
+| `admin` | `admin.html` | Indicateurs, détections à valider (confiance croissante), gestion des rôles, exports CSV/GeoJSON. Il peut aussi rouler (`user.html`). |
+
+Le rôle `data` est fusionné dans `admin`. La protection réelle est faite par l'API (`require_role`).

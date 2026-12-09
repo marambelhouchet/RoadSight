@@ -2,7 +2,7 @@ from typing import Literal, Optional
 from pydantic import BaseModel, EmailStr, Field
 
 Classe = Literal["nid_de_poule", "fissure", "debris", "ralentisseur", "obstacle_lateral", "glissiere"]
-Role = Literal["conducteur", "admin", "data"]
+Role = Literal["conducteur", "admin"]
 
 
 class RegisterIn(BaseModel):
@@ -36,3 +36,7 @@ class DetectionIn(BaseModel):
 
 class StatutIn(BaseModel):
     statut: Literal["valide", "rejete"]
+
+
+class RoleIn(BaseModel):
+    role: Role

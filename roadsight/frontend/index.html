@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RoadSight</title>
+<title>RoadSight – Connexion</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -19,20 +19,16 @@
     <button id="login" type="submit" data-i18n="login">Se connecter</button>
     <button id="reg" type="button" class="ghost">Créer un compte</button>
   </form>
-  <hr>
-  <p>Votre position et la caméra arrière seront utilisées pendant la session. Seules les détections
-     (image recadrée, classe, position) sont envoyées, jamais la vidéo complète.</p>
-  <label><input type="checkbox" id="consent" class="auto"> J'accepte la collecte de ces données.</label>
-  <button id="go" type="button" data-i18n="start">Démarrer une session</button>
-  <button type="button" class="ghost" id="mapBtn" data-i18n="map">Carte</button>
 </main>
 <script type="module">
-import { api, applyLang, setLang } from './js/common.js';
+import { api, applyLang, setLang, token, home } from './js/common.js';
 applyLang();
+if (token()) location.href = home();            // déjà connecté → son espace
 const err = m => document.getElementById('err').textContent = m;
 const auth = async (path, body) => {
   try { const r = await api(path, { method: 'POST', body: JSON.stringify(body) });
-        localStorage.setItem('rs_token', r.token); localStorage.setItem('rs_role', r.role); err('Connecté.'); }
+        localStorage.setItem('rs_token', r.token); localStorage.setItem('rs_role', r.role);
+        location.href = home(); }               // admin → admin.html, conducteur → user.html
   catch (e) { err(e.message); }
 };
 const v = id => document.getElementById(id).value;
@@ -40,13 +36,8 @@ f.onsubmit = e => { e.preventDefault(); auth('/auth/login', { email: v('email'),
 reg.onclick = () => {
   nomRow.hidden = false;
   if (v('nom')) auth('/auth/register', { nom: v('nom'), email: v('email'), password: v('pw') });
+  else err('Saisissez votre nom pour créer le compte.');
 };
-go.onclick = () => {
-  if (!localStorage.getItem('rs_token')) return err('Connectez-vous d\'abord.');
-  if (!consent.checked) return err('Le consentement est nécessaire.');
-  location.href = 'detect.html';
-};
-mapBtn.onclick = () => { location.href = 'map.html'; };
 lang.onclick = e => { e.preventDefault(); setLang(document.documentElement.lang === 'fr' ? 'ar' : 'fr'); };
 </script>
 </body>

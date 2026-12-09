@@ -92,6 +92,6 @@ $('stop').onclick = async () => {
   running = false; wake?.release(); video.srcObject?.getTracks().forEach(t => t.stop());
   await flush();
   await api(`/sessions/${session.id}/end?distance_km=${distance.toFixed(2)}`, { method: 'POST' });
-  location.href = 'map.html';
+  location.href = 'user.html';
 };
 main().catch(e => { alert('Impossible de démarrer : ' + e.message); });

@@ -137,7 +137,7 @@ def list_detections(classe: str | None = None, gravite: str | None = None, statu
 
 
 @app.patch("/detections/{did}")   # F13
-def set_status(did: int, body: schemas.StatutIn, user=Depends(require_role("admin", "data")),
+def set_status(did: int, body: schemas.StatutIn, user=Depends(require_role("admin")),
                conn=Depends(get_conn)):
     conn.execute("UPDATE detections SET statut=%s WHERE id=%s", (body.statut, did))
     return {"ok": True}
@@ -155,7 +155,7 @@ def segments(usager: str = "voiture", user=Depends(current_user), conn=Depends(g
 
 # ---------- Exports (F11) ----------
 @app.get("/export/detections.csv")
-def export_csv(user=Depends(require_role("admin", "data")), conn=Depends(get_conn)):
+def export_csv(user=Depends(require_role("admin")), conn=Depends(get_conn)):
     rows = conn.execute(
         """SELECT d.id, d.classe, d.confiance, d.gravite, d.statut, d.horodatage,
                   ST_Y(d.geom) AS lat, ST_X(d.geom) AS lon, d.segment_id FROM detections d""").fetchall()
@@ -166,13 +166,58 @@ def export_csv(user=Depends(require_role("admin", "data")), conn=Depends(get_con
 
 
 @app.get("/export/obstacles.geojson")
-def export_geojson(user=Depends(require_role("admin", "data")), conn=Depends(get_conn)):
+def export_geojson(user=Depends(require_role("admin")), conn=Depends(get_conn)):
     rows = conn.execute(
         """SELECT id, classe, nb_observations, segment_id, ST_AsGeoJSON(geom)::json AS g FROM obstacles""").fetchall()
     feats = [{"type": "Feature", "geometry": r["g"],
               "properties": {k: r[k] for k in ("id", "classe", "nb_observations", "segment_id")}} for r in rows]
     return Response(json.dumps({"type": "FeatureCollection", "features": feats}),
                     media_type="application/geo+json")
+
+
+# ---------- Profil & espace administrateur ----------
+PENDING = "COALESCE(d.statut,'') NOT IN ('valide','rejete')"
+
+
+@app.get("/me")
+def me(user=Depends(current_user), conn=Depends(get_conn)):
+    return conn.execute("SELECT id, nom, email, role FROM users WHERE id=%s", (user["id"],)).fetchone()
+
+
+@app.get("/admin/stats")
+def admin_stats(user=Depends(require_role("admin")), conn=Depends(get_conn)):
+    return conn.execute(
+        f"""SELECT (SELECT count(*) FROM detections) AS detections,
+                   (SELECT count(*) FROM detections d WHERE {PENDING}) AS a_valider,
+                   (SELECT count(*) FROM detections WHERE statut='valide') AS valides,
+                   (SELECT count(*) FROM detections WHERE statut='rejete') AS rejetes,
+                   (SELECT count(*) FROM users) AS utilisateurs,
+                   (SELECT count(*) FROM sessions) AS sessions,
+                   (SELECT coalesce(sum(distance_km),0)::float FROM sessions) AS km""").fetchone()
+
+
+@app.get("/admin/review")   # F12 : confiance la plus faible d'abord
+def admin_review(limit: int = 50, user=Depends(require_role("admin")), conn=Depends(get_conn)):
+    return conn.execute(
+        f"""SELECT d.id, d.classe, d.confiance, d.gravite, d.statut, d.horodatage, d.image_url,
+                   s.route, s.pk_debut
+            FROM detections d LEFT JOIN segments_100m s ON s.id=d.segment_id
+            WHERE {PENDING} ORDER BY d.confiance ASC, d.horodatage DESC LIMIT %s""",
+        (min(limit, 200),)).fetchall()
+
+
+@app.get("/admin/users")    # F18
+def admin_users(user=Depends(require_role("admin")), conn=Depends(get_conn)):
+    return conn.execute("SELECT id, nom, email, role FROM users ORDER BY id").fetchall()
+
+
+@app.patch("/admin/users/{uid}/role")
+def admin_set_role(uid: int, body: schemas.RoleIn, user=Depends(require_role("admin")), conn=Depends(get_conn)):
+    if uid == user["id"]:
+        raise HTTPException(400, "Vous ne pouvez pas modifier votre propre rôle.")
+    if not conn.execute("UPDATE users SET role=%s WHERE id=%s RETURNING id", (body.role, uid)).fetchone():
+        raise HTTPException(404, "Utilisateur introuvable.")
+    return {"ok": True}
 
 
 @app.get("/health")
