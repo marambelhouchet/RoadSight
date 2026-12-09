@@ -1,50 +1,142 @@
+/* RoadSight – feuille de style
+   Direction : signalisation routière (Barlow, inspirée des panneaux), bleu panneau,
+   filet de ligne axiale sous l'en-tête, bornes kilométriques pour les chiffres. */
+@import url("https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap");
+
 :root{
-  --asphalt:#23262b; --paper:#f4f4f0; --line:#f2c230; --ink:#15171a;
-  --red:#d6362f; --amber:#e08a1e; --green:#2f8f5b; --muted:#6b7078;
-  color-scheme: light;
+  --ink:#0e1a24; --muted:#5b6872; --paper:#eceff2; --panel:#ffffff; --edge:#d3d9de;
+  --road:#13222f; --sign:#0a58a8; --sign-ink:#ffffff; --center-line:#f2b705;
+  --red:#c8352b; --amber:#e07a14; --green:#2a8a57;
+  --warn-bg:#fff4d1; --warn-edge:#e0b100;
+  --display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --text:"Barlow","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
 }
-@media (prefers-color-scheme: dark){
-  :root{ --paper:#1b1d21; --ink:#ececE6; --muted:#9aa0a8; color-scheme: dark; }
+@media (prefers-color-scheme:dark){
+  :root{
+    --ink:#e8edf1; --muted:#97a4ae; --paper:#0f1a24; --panel:#17252f; --edge:#2a3a46;
+    --road:#0a131b; --sign:#4a98e8; --sign-ink:#08121b;
+    --warn-bg:#2d2610; --warn-edge:#c9a21a;
+    color-scheme:dark;
+  }
 }
+
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{font-family:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;background:var(--paper);color:var(--ink);
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-header{background:var(--asphalt);color:#fff;padding:.75rem 1rem;display:flex;gap:1rem;align-items:center;
-  border-bottom:4px dashed var(--line)}
-header a{color:#fff;text-decoration:none;margin-inline-start:auto}
-h1{font-size:1.2rem;margin:0}
-main{max-width:34rem;margin:0 auto;padding:1.25rem}
-label{display:block;margin:.75rem 0 .25rem;font-weight:600}
-input,select{width:100%;padding:.7rem;border:2px solid var(--asphalt);border-radius:4px;background:transparent;color:inherit;font:inherit}
-button{font:inherit;font-weight:700;padding:.8rem 1.1rem;border:0;border-radius:4px;background:var(--line);color:#15171a;cursor:pointer;margin-top:1rem}
-button.danger{background:var(--red);color:#fff}
-button.ghost{background:transparent;border:2px solid var(--asphalt);color:inherit}
-:focus-visible{outline:3px solid var(--line);outline-offset:2px}
-.warn{border-inline-start:6px solid var(--amber);padding:.6rem .9rem;background:rgba(224,138,30,.12);margin:1rem 0}
-.err{color:var(--red);min-height:1.3em}
-/* détection */
-#stage{position:relative;width:100vw;height:100vh;background:#000}
-#stage video,#stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#bar{position:absolute;top:env(safe-area-inset-top);left:0;right:0;display:flex;gap:1rem;padding:.4rem .8rem;
-  background:rgba(0,0,0,.6);color:#fff;font-size:.9rem;z-index:2}
-#stop{position:absolute;bottom:calc(1rem + env(safe-area-inset-bottom));right:1rem;z-index:2}
-/* carte */
-#map{position:absolute;inset:3.2rem 0 0 0}
-#filters{display:flex;gap:.5rem;padding:.4rem .8rem;background:var(--paper);flex-wrap:wrap}
-#filters select{width:auto;padding:.3rem}
+body{
+  font-family:var(--text);font-size:1rem;line-height:1.5;background:var(--paper);color:var(--ink);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
 
-input.auto{width:auto}
-/* espaces utilisateur / admin */
-main.wide{max-width:60rem}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.6rem;margin:1rem 0}
-.card{border:2px solid var(--asphalt);border-radius:4px;padding:.6rem .8rem}
-.card b{display:block;font-size:1.6rem}.card span{color:var(--muted);font-size:.85rem}
-table{width:100%;border-collapse:collapse;margin-top:.8rem}
-th,td{text-align:start;padding:.45rem .5rem;border-bottom:1px solid var(--muted);font-size:.92rem;vertical-align:middle}
-.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:1rem}.tabs button{margin:0}
-.tabs button[aria-selected=false]{background:transparent;border:2px solid var(--asphalt);color:inherit}
-.item{display:flex;gap:.8rem;align-items:center;border-bottom:1px solid var(--muted);padding:.6rem 0;flex-wrap:wrap}
-.item img{width:96px;height:72px;object-fit:cover;border-radius:4px;background:#000}
-.item .info{flex:1;min-width:10rem}.item button{margin:0;padding:.5rem .8rem}
-.badge{display:inline-block;padding:.1rem .5rem;border-radius:99px;background:var(--amber);color:#15171a;font-size:.8rem;font-weight:700}
+/* ---------- En-tête : bandeau sombre + ligne axiale ---------- */
+header{
+  position:relative;background:var(--road);color:#fff;
+  padding:.8rem 1.1rem 1rem;display:flex;gap:1rem;align-items:center;
+}
+header::after{
+  content:"";position:absolute;inset:auto 0 0 0;height:4px;
+  background:repeating-linear-gradient(90deg,var(--center-line) 0 26px,transparent 26px 44px);
+}
+header a{color:#fff;text-decoration:none;margin-inline-start:auto;font-weight:500;
+  padding:.3rem .6rem;border-radius:6px;border:1px solid rgba(255,255,255,.28)}
+header a:hover{background:rgba(255,255,255,.1)}
+header span{color:rgba(255,255,255,.75);font-size:.9rem}
+h1{font-family:var(--display);font-size:1.35rem;font-weight:700;letter-spacing:.01em;margin:0}
+h2{font-family:var(--display);font-size:1.25rem;font-weight:600;margin:1.8rem 0 .4rem}
+
+main{max-width:34rem;margin:0 auto;padding:1.4rem 1.1rem 2.5rem}
+main.wide{max-width:62rem}
+p{margin:.7rem 0}
+
+/* ---------- Formulaires ---------- */
+label{display:block;margin:.9rem 0 .3rem;font-weight:600}
+input,select{
+  width:100%;min-height:2.9rem;padding:.6rem .75rem;font:inherit;color:inherit;
+  background:var(--panel);border:1.5px solid var(--edge);border-radius:8px;
+}
+input:hover,select:hover{border-color:var(--muted)}
+input:focus,select:focus{border-color:var(--sign)}
+input.auto{width:auto;min-height:0;margin-inline-end:.5rem;accent-color:var(--sign);vertical-align:middle}
+main > form{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:.4rem 1.2rem 1.3rem}
+
+/* ---------- Boutons ---------- */
+button{
+  font-family:var(--display);font-size:1.05rem;font-weight:600;letter-spacing:.01em;
+  min-height:2.9rem;padding:.55rem 1.2rem;margin-top:1rem;margin-inline-end:.4rem;
+  border:1.5px solid var(--sign);border-radius:8px;background:var(--sign);color:var(--sign-ink);cursor:pointer;
+}
+button:hover{filter:brightness(1.08)}
+button:active{transform:translateY(1px)}
+button.danger{background:var(--red);border-color:var(--red);color:#fff}
+button.ghost{background:transparent;border-color:var(--edge);color:var(--ink)}
+button.ghost:hover{border-color:var(--ink);filter:none}
+:focus-visible{outline:3px solid var(--center-line);outline-offset:2px}
+
+/* ---------- Messages ---------- */
+.warn{
+  margin:1rem 0;padding:.75rem 1rem;background:var(--warn-bg);color:var(--ink);
+  border:1px solid var(--warn-edge);border-inline-start:6px solid var(--warn-edge);border-radius:8px;font-weight:500;
+}
+.err{color:var(--red);min-height:1.4em;font-weight:500}
+
+/* ---------- Espaces utilisateur / admin ---------- */
+/* Les statistiques ressemblent à des bornes kilométriques */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.8rem;margin:1.2rem 0}
+.card{
+  background:var(--panel);border:1px solid var(--edge);border-top:7px solid var(--sign);
+  border-radius:12px 12px 6px 6px;padding:.6rem .9rem .8rem;text-align:center;
+}
+.card b{display:block;font-family:var(--display);font-size:2.1rem;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.card span{color:var(--muted);font-size:.9rem}
+
+table{width:100%;border-collapse:collapse;margin-top:.6rem;background:var(--panel);border:1px solid var(--edge);border-radius:10px;overflow:hidden}
+th,td{text-align:start;padding:.65rem .8rem;border-bottom:1px solid var(--edge);font-size:.95rem;vertical-align:middle}
+th{font-family:var(--display);font-weight:600;color:var(--muted);background:color-mix(in srgb,var(--paper) 60%,var(--panel))}
+tbody tr:last-child td{border-bottom:0}
+td select{min-height:2.3rem;padding:.3rem .5rem}
+
+/* Onglets soulignés */
+.tabs{display:flex;gap:.2rem;flex-wrap:wrap;margin-top:1.4rem;border-bottom:1px solid var(--edge)}
+.tabs button{
+  margin:0;background:transparent;color:var(--muted);border:0;border-bottom:3px solid transparent;
+  border-radius:0;min-height:2.8rem;padding:.4rem 1rem;
+}
+.tabs button:hover{color:var(--ink);filter:none}
+.tabs button[aria-selected=true]{color:var(--sign);border-bottom-color:var(--sign)}
+.tabs button[aria-selected=false]{background:transparent;border:0;border-bottom:3px solid transparent;color:var(--muted)}
+#review,#users,#exports{padding-top:.8rem}
+
+/* Détections à valider */
+.item{
+  display:flex;gap:.9rem;align-items:center;flex-wrap:wrap;margin:.6rem 0;padding:.7rem .8rem;
+  background:var(--panel);border:1px solid var(--edge);border-inline-start:5px solid var(--amber);border-radius:10px;
+}
+.item img{width:104px;height:78px;object-fit:cover;border-radius:6px;background:#000}
+.item .info{flex:1;min-width:11rem}
+.item button{margin:0;min-height:2.4rem;padding:.3rem .9rem;font-size:1rem}
+.badge{
+  display:inline-block;padding:.05rem .55rem;border-radius:99px;background:var(--amber);color:#1b1305;
+  font-family:var(--display);font-size:.85rem;font-weight:700;font-variant-numeric:tabular-nums;
+}
+
+/* ---------- Session de détection (plein écran caméra) ---------- */
+#stage{position:relative;width:100vw;height:100vh;height:100dvh;background:#000}
+#stage video,#stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#bar{
+  position:absolute;top:env(safe-area-inset-top);left:0;right:0;z-index:2;display:flex;flex-wrap:wrap;gap:.4rem .6rem;
+  padding:.5rem .8rem;background:rgba(10,19,27,.72);color:#fff;font-family:var(--display);font-size:1rem;
+  font-variant-numeric:tabular-nums;
+}
+#bar span{padding:.1rem .6rem;border-radius:99px;background:rgba(255,255,255,.12)}
+#rec{background:var(--red)!important;font-weight:700;letter-spacing:.04em}
+#stop{position:absolute;bottom:calc(1rem + env(safe-area-inset-bottom));right:1rem;z-index:2;
+  min-height:3.4rem;padding:.6rem 1.6rem;font-size:1.2rem;margin:0}
+
+/* ---------- Carte ---------- */
+body:has(#map){display:flex;flex-direction:column;height:100dvh}
+#filters{display:flex;gap:.5rem;padding:.55rem .9rem;background:var(--panel);border-bottom:1px solid var(--edge);flex-wrap:wrap}
+#filters select{width:auto;min-height:2.3rem;padding:.25rem .6rem}
+#map{position:relative;inset:auto;flex:1;min-height:0}
+.leaflet-popup-content button{margin-top:.5rem;min-height:2rem;padding:.2rem .7rem;font-size:.95rem}
+
+@media (prefers-reduced-motion:reduce){button:active{transform:none}}
