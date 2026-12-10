@@ -1,4 +1,4 @@
-# RoadSight (nom provisoire)
+# RoadSight
 
 Détection d'obstacles routiers par la caméra du téléphone (cahier des charges v2.0).
 
