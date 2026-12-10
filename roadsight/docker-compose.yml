@@ -1,0 +1,27 @@
+services:
+  api:
+    build: ./backend
+    env_file: .env
+    ports: ["8000:8000"]
+    volumes:
+      - crops:/data/crops
+  web:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on: [api]
+    ports: ["8090:80"]
+  # Nouvelle interface Next.js (voir web/README.md). Accessible sur http://localhost:3000
+  web-next:
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_DATA_MODE: api
+    environment:
+      API_INTERNAL_URL: http://api:8000
+      COOKIE_SECURE: "false"
+    depends_on: [api]
+    ports: ["3000:3000"]
+volumes:
+  crops:

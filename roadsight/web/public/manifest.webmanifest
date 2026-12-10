@@ -1,0 +1,9 @@
+{
+  "name": "RoadSight",
+  "short_name": "RoadSight",
+  "start_url": "/driver",
+  "display": "standalone",
+  "background_color": "#0f1b2d",
+  "theme_color": "#0f1b2d",
+  "lang": "fr"
+}

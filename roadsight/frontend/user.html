@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RoadSight – Mon espace</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><h1>Mon espace</h1><a href="#" id="out">Déconnexion</a></header>
+<main>
+  <p>Bonjour <b id="nom"></b>.</p>
+  <div class="warn">Fixez le téléphone avant de rouler. Ne le touchez jamais en conduisant.</div>
+  <p>Votre position et la caméra arrière seront utilisées pendant la session. Seules les détections
+     (image recadrée, classe, position) sont envoyées, jamais la vidéo complète.</p>
+  <label><input type="checkbox" id="consent" class="auto"> J'accepte la collecte de ces données.</label>
+  <p class="err" id="err" role="alert"></p>
+  <button id="go" type="button">Démarrer une session</button>
+  <button id="mapBtn" type="button" class="ghost">Carte des dangers</button>
+  <button id="adminBtn" type="button" class="ghost" hidden>Espace administrateur</button>
+
+  <h2>Mes statistiques</h2>
+  <div class="cards">
+    <div class="card"><b id="nS">0</b><span>sessions</span></div>
+    <div class="card"><b id="nKm">0</b><span>km parcourus</span></div>
+    <div class="card"><b id="nD">0</b><span>dangers signalés</span></div>
+  </div>
+  <h2>Historique</h2>
+  <table><thead><tr><th>Début</th><th>Distance</th><th>Dangers</th></tr></thead><tbody id="rows"></tbody></table>
+</main>
+<script type="module">
+import { api, guard, logout, role } from './js/common.js';
+guard();
+const $ = id => document.getElementById(id);
+out.onclick = e => { e.preventDefault(); logout(); };
+go.onclick = () => consent.checked ? (location.href = 'detect.html') : ($('err').textContent = 'Le consentement est nécessaire.');
+mapBtn.onclick = () => { location.href = 'map.html'; };
+if (role() === 'admin') { adminBtn.hidden = false; adminBtn.onclick = () => { location.href = 'admin.html'; }; }
+const [me, sessions] = await Promise.all([api('/me'), api('/sessions')]);
+$('nom').textContent = me.nom;                                   // textContent : pas d'injection HTML
+$('nS').textContent = sessions.length;
+$('nKm').textContent = sessions.reduce((a, s) => a + (s.distance_km || 0), 0).toFixed(1);
+$('nD').textContent = sessions.reduce((a, s) => a + Number(s.nb_detections || 0), 0);
+for (const s of sessions) {
+  const tr = document.createElement('tr');
+  for (const t of [new Date(s.debut).toLocaleString(), (s.distance_km ?? 0).toFixed(1) + ' km', s.nb_detections]) {
+    const td = document.createElement('td'); td.textContent = t; tr.append(td);
+  }
+  $('rows').append(tr);
+}
+</script>
+</body>
+</html>
