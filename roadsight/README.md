@@ -8,7 +8,7 @@ fissures, obstacles, glissières, aménagements pour usagers vulnérables) sont 
 à un segment de 100 m (méthode ViDA) et notés par étoiles inspirées d'iRAP. Les gestionnaires de voirie
 visualisent les risques sur une carte, valident les détections et priorisent les travaux.
 
-> **Nom provisoire.** « RoadSight » peut changer avant la diffusion publique.
+
 
 ---
 
