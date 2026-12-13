@@ -1,0 +1,9 @@
+path: datasets/roadsight
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: nid_de_poule   # RDD2022 D40
+  1: fissure        # RDD2022 D00 / D10 / D20 fusionnées
+  2: debris
+  3: ralentisseur

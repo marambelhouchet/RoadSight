@@ -1,0 +1,22 @@
+services:
+  api:
+    build: ./backend
+    env_file: .env
+    ports: ["8000:8000"]
+    volumes:
+      - crops:/data/crops
+
+  web:
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_DATA_SOURCE: api
+        NEXT_PUBLIC_API_BASE_URL: /api/proxy
+    environment:
+      API_INTERNAL_URL: http://api:8000
+      COOKIE_SECURE: "false"
+    depends_on: [api]
+    ports: ["3000:3000"]
+
+volumes:
+  crops:

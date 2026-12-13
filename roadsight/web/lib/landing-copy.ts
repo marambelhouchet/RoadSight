@@ -1,0 +1,293 @@
+import type { Locale } from './i18n/locale';
+
+const fr = {
+  nav: {
+    how: 'Fonctionnement',
+    impact: 'Impact',
+    network: 'Réseau',
+    privacy: 'Confidentialité',
+    admin: 'Espace admin',
+    menu: 'Menu',
+    close: 'Fermer le menu',
+    home: 'RoadSight, accueil',
+  },
+  hero: {
+    eyebrow: 'Inspection routière continue · Médenine',
+    title: 'Chaque trajet devient une inspection de sécurité.',
+    lead: 'RoadSight transforme le smartphone fixé au pare-brise en capteur de dangers. Nids-de-poule, obstacles latéraux et glissières défaillantes sont détectés sur l’appareil, géolocalisés au segment de 100 m et transmis aux gestionnaires du réseau.',
+    primary: 'Ouvrir l’espace admin',
+    secondary: 'Voir le fonctionnement',
+    proof: [
+      { value: '100 m', label: 'Résolution des segments, alignée iRAP' },
+      { value: '0', label: 'Image vidéo conservée' },
+      { value: '6', label: 'Classes de danger détectées' },
+    ],
+  },
+  hud: {
+    label: 'Démonstration animée de la détection en conditions réelles',
+    live: 'Session en cours',
+    model: 'Modèle sur l’appareil',
+    speed: 'Vitesse',
+    pk: 'PK',
+    gps: 'GPS',
+    latency: 'Inférence',
+    detections: 'Détections',
+    classes: ['Nid-de-poule', 'Fissure', 'Glissière', 'Obstacle latéral', 'Débris'],
+  },
+  method: {
+    label: 'Méthodologie alignée sur',
+    items: ['iRAP · Star Rating', 'ViDA · segments 100 m', 'RDD2022 · jeu d’entraînement', 'ONSR · inspection 2022', 'Approche Système Sûr'],
+  },
+  how: {
+    eyebrow: 'Fonctionnement',
+    title: 'De la caméra au plan d’intervention, sans saisie manuelle.',
+    lead: 'Quatre étapes enchaînées automatiquement. Le conducteur roule, la plateforme s’occupe du reste.',
+    pause: 'Mettre en pause',
+    play: 'Lecture automatique',
+    steps: [
+      {
+        name: 'Capture',
+        title: 'Le téléphone devient un capteur',
+        body: 'Le conducteur ouvre une session en un geste. L’écran reste allumé, le GPS est verrouillé et la caméra arrière analyse la chaussée à 30 images par seconde.',
+        points: ['Verrouillage d’écran désactivé', 'Fix GPS haute précision', 'Fonctionne hors ligne'],
+      },
+      {
+        name: 'Inférence',
+        title: 'Le modèle tourne sur l’appareil',
+        body: 'Un réseau YOLO exporté en ONNX classe chaque image localement. Aucune vidéo ne quitte le téléphone : seules les détections sont envoyées.',
+        points: ['ONNX Runtime Web', 'Seuil de confiance réglable', 'Floutage avant envoi'],
+      },
+      {
+        name: 'Géolocalisation',
+        title: 'Rattachée au bon segment de 100 m',
+        body: 'Chaque détection reçoit sa route et son point kilométrique. Les doublons proches dans l’espace et le temps sont fusionnés en un seul obstacle.',
+        points: ['Découpage ViDA', 'Dédoublonnage spatio-temporel', 'PostGIS'],
+      },
+      {
+        name: 'Décision',
+        title: 'Validée, priorisée, exportée',
+        body: 'L’équipe valide les cas incertains en priorité, suit la notation par étoiles et exporte les données vers les outils SIG et le plan d’investissement.',
+        points: ['File triée par confiance', 'Exports CSV et GeoJSON', 'Rôles contrôlés par l’API'],
+      },
+    ],
+    capture: { session: 'Session RN1', camera: 'Caméra arrière', wake: 'Écran actif', gps: 'GPS ± 3 m', queue: 'File hors ligne' },
+    infer: { title: 'Sorties du modèle', local: 'Calcul local · 0 image envoyée' },
+    geo: { segment: 'Segment', merged: 'Fusionnée avec 2 détections à 18 m' },
+    decide: { validate: 'Valider', reject: 'Rejeter', exportLabel: 'Export prêt' },
+  },
+  impact: {
+    eyebrow: 'Pourquoi c’est urgent',
+    title: 'Les chiffres de l’étude iRAP de Médenine.',
+    lead: 'L’inspection menée par l’ONSR sur la RN1, la RN19 et la RL941 a chiffré le gain d’un plan de contremesures ciblées. RoadSight rend ce type d’inspection continu plutôt que ponctuel.',
+    stats: [
+      { value: 8, decimals: 0, prefix: '', suffix: '', label: 'Ratio bénéfice / coût du plan de contremesures' },
+      { value: 775, decimals: 0, prefix: '', suffix: '', label: 'Décès et blessés graves évités sur 20 ans' },
+      { value: 70, decimals: 0, prefix: '+', suffix: ' M DT', label: 'Gain économique estimé sur 20 ans' },
+      { value: 9.78, decimals: 2, prefix: '', suffix: ' M DT', label: 'Coût d’implantation sur 3 ans' },
+    ],
+    quote: 'Les méthodes proactives repèrent le risque là où aucun accident n’a encore été déclaré.',
+    source: 'Source : Rapport d’étude iRAP, gouvernorat de Médenine, ONSR, 2022.',
+  },
+  network: {
+    eyebrow: 'Réseau couvert',
+    title: 'Trois itinéraires, découpés en segments de 100 m.',
+    lead: 'Chaque barre représente un segment. La couleur indique le niveau de risque estimé ; survolez ou parcourez au clavier pour lire le détail.',
+    routes: {
+      RN1: { name: 'RN1', range: 'PK 452+100 → 494+800', desc: 'Axe Gabès – Médenine – Ben Gardane. Zone accidentogène de Tejra.' },
+      RN19: { name: 'RN19', range: 'PK 0 → 10+400', desc: 'Traversée urbaine de Médenine, forte présence piétonne.' },
+      RL941: { name: 'RL941', range: 'PK 19+700 → 29+400', desc: 'Zone touristique de Djerba, giratoires à forte déflexion.' },
+    },
+    segments: 'segments',
+    km: 'km inspectés',
+    risk: ['Risque faible', 'Faible à modéré', 'Modéré', 'Modéré à élevé', 'Élevé'],
+    demo: 'Répartition de démonstration. Les notes réelles proviennent des évaluations dans l’espace admin.',
+    segmentLabel: 'Segment {n}, PK {pk}, {risk}',
+  },
+  roles: {
+    eyebrow: 'Deux espaces',
+    title: 'Pensé pour ceux qui roulent et ceux qui décident.',
+    driver: {
+      tag: 'Conducteur',
+      title: 'Rouler, détecter, contribuer',
+      body: 'Démarrage de session en un geste, alertes sonores en approche d’un danger, historique et statistiques personnelles.',
+      points: ['Caméra et GPS en direct', 'Alertes vocales', 'Historique des trajets'],
+      soon: 'Disponible prochainement',
+    },
+    admin: {
+      tag: 'Administrateur',
+      title: 'Valider, prioriser, investir',
+      body: 'Indicateurs de pilotage, file de validation, gestion des rôles et exports pour les bureaux d’études.',
+      points: ['Tableau de bord temps réel', 'Validation priorisée', 'Exports SIG'],
+      cta: 'Ouvrir le tableau de bord',
+    },
+  },
+  privacy: {
+    eyebrow: 'Confidentialité dès la conception',
+    title: 'Ce qui reste sur le téléphone reste sur le téléphone.',
+    items: [
+      { icon: 'videocam_off', title: 'Aucune vidéo conservée', body: 'Le flux caméra est analysé en mémoire puis abandonné.' },
+      { icon: 'blur_on', title: 'Floutage à la source', body: 'Visages et plaques sont floutés avant tout envoi de vignette.' },
+      { icon: 'fingerprint', title: 'Données pseudonymisées', body: 'Les détections ne portent jamais l’identité du conducteur.' },
+      { icon: 'admin_panel_settings', title: 'Accès par rôle', body: 'Chaque lecture et action est autorisée côté serveur.' },
+    ],
+  },
+  cta: {
+    title: 'Faire de chaque kilomètre une donnée utile.',
+    body: 'Accédez au tableau de bord pour suivre les détections, valider les cas incertains et préparer les exports.',
+    primary: 'Ouvrir l’espace admin',
+    secondary: 'Revoir le fonctionnement',
+  },
+  footer: {
+    tagline: 'Détection des dangers routiers pour le gouvernorat de Médenine.',
+    rights: 'RoadSight · Projet de sécurité routière',
+  },
+};
+
+export type LandingCopy = typeof fr;
+
+const ar: LandingCopy = {
+  nav: {
+    how: 'طريقة العمل',
+    impact: 'الأثر',
+    network: 'الشبكة',
+    privacy: 'الخصوصية',
+    admin: 'فضاء الإدارة',
+    menu: 'القائمة',
+    close: 'إغلاق القائمة',
+    home: 'RoadSight، الصفحة الرئيسية',
+  },
+  hero: {
+    eyebrow: 'تفقّد مستمر للطرق · مدنين',
+    title: 'كل رحلة تصبح تفقّدًا للسلامة.',
+    lead: 'تحوّل RoadSight الهاتف المثبّت على الزجاج الأمامي إلى مستشعر للأخطار. تُرصد الحفر والعوائق الجانبية والحواجز المعيبة على الجهاز، وتُحدَّد جغرافيًا ضمن مقطع طوله 100 م، ثم تُرسل إلى مسيّري الشبكة.',
+    primary: 'فتح فضاء الإدارة',
+    secondary: 'اكتشف طريقة العمل',
+    proof: [
+      { value: '100 م', label: 'دقة المقاطع، وفق iRAP' },
+      { value: '0', label: 'صورة فيديو محفوظة' },
+      { value: '6', label: 'أصناف أخطار مرصودة' },
+    ],
+  },
+  hud: {
+    label: 'عرض متحرك للرصد في ظروف حقيقية',
+    live: 'جلسة جارية',
+    model: 'النموذج على الجهاز',
+    speed: 'السرعة',
+    pk: 'النقطة الكيلومترية',
+    gps: 'GPS',
+    latency: 'الاستدلال',
+    detections: 'الرصد',
+    classes: ['حفرة', 'تشقق', 'حاجز', 'عائق جانبي', 'حطام'],
+  },
+  method: {
+    label: 'منهجية متوافقة مع',
+    items: ['iRAP · التصنيف بالنجوم', 'ViDA · مقاطع 100 م', 'RDD2022 · بيانات التدريب', 'ONSR · تفقّد 2022', 'مقاربة النظام الآمن'],
+  },
+  how: {
+    eyebrow: 'طريقة العمل',
+    title: 'من الكاميرا إلى خطة التدخل، دون إدخال يدوي.',
+    lead: 'أربع مراحل متتالية تلقائيًا. السائق يقود، والمنصة تتكفل بالباقي.',
+    pause: 'إيقاف مؤقت',
+    play: 'تشغيل تلقائي',
+    steps: [
+      {
+        name: 'الالتقاط',
+        title: 'الهاتف يصبح مستشعرًا',
+        body: 'يفتح السائق جلسة بلمسة واحدة. تبقى الشاشة مضاءة ويُثبَّت الـGPS وتحلّل الكاميرا الخلفية الطريق بمعدل 30 صورة في الثانية.',
+        points: ['منع قفل الشاشة', 'تحديد موقع عالي الدقة', 'يعمل دون اتصال'],
+      },
+      {
+        name: 'الاستدلال',
+        title: 'النموذج يعمل على الجهاز',
+        body: 'شبكة YOLO مصدّرة بصيغة ONNX تصنّف كل صورة محليًا. لا يغادر أي فيديو الهاتف، تُرسل نتائج الرصد فقط.',
+        points: ['ONNX Runtime Web', 'عتبة ثقة قابلة للضبط', 'تمويه قبل الإرسال'],
+      },
+      {
+        name: 'تحديد الموقع',
+        title: 'مرتبط بالمقطع الصحيح',
+        body: 'يحصل كل رصد على طريقه ونقطته الكيلومترية. تُدمج المكررات القريبة في المكان والزمان في عائق واحد.',
+        points: ['تقطيع ViDA', 'إزالة التكرار', 'PostGIS'],
+      },
+      {
+        name: 'القرار',
+        title: 'مصادَق عليه، مرتّب، مصدَّر',
+        body: 'يصادق الفريق على الحالات غير المؤكدة أولًا، ويتابع التصنيف بالنجوم، ويصدّر البيانات نحو أدوات نظم المعلومات الجغرافية.',
+        points: ['قائمة مرتبة حسب الثقة', 'تصدير CSV وGeoJSON', 'أدوار تتحكم بها الواجهة البرمجية'],
+      },
+    ],
+    capture: { session: 'جلسة RN1', camera: 'الكاميرا الخلفية', wake: 'الشاشة نشطة', gps: 'GPS ± 3 م', queue: 'قائمة دون اتصال' },
+    infer: { title: 'مخرجات النموذج', local: 'حساب محلي · 0 صورة مرسلة' },
+    geo: { segment: 'المقطع', merged: 'دُمج مع رصدين على بعد 18 م' },
+    decide: { validate: 'مصادقة', reject: 'رفض', exportLabel: 'التصدير جاهز' },
+  },
+  impact: {
+    eyebrow: 'لماذا الأمر عاجل',
+    title: 'أرقام دراسة iRAP في مدنين.',
+    lead: 'قدّر التفقّد الذي أجراه المرصد الوطني للسلامة المرورية على RN1 وRN19 وRL941 مكاسب خطة تدابير مضادة موجّهة. تجعل RoadSight هذا التفقّد مستمرًا لا ظرفيًا.',
+    stats: [
+      { value: 8, decimals: 0, prefix: '', suffix: '', label: 'نسبة الفائدة إلى الكلفة لخطة التدابير' },
+      { value: 775, decimals: 0, prefix: '', suffix: '', label: 'وفاة وإصابة خطيرة يمكن تفاديها خلال 20 سنة' },
+      { value: 70, decimals: 0, prefix: '+', suffix: ' م د', label: 'مكسب اقتصادي مقدّر خلال 20 سنة' },
+      { value: 9.78, decimals: 2, prefix: '', suffix: ' م د', label: 'كلفة التنفيذ على 3 سنوات' },
+    ],
+    quote: 'تكشف المقاربات الاستباقية الخطر حيث لم يُسجَّل أي حادث بعد.',
+    source: 'المصدر: تقرير دراسة iRAP، ولاية مدنين، المرصد الوطني للسلامة المرورية، 2022.',
+  },
+  network: {
+    eyebrow: 'الشبكة المغطاة',
+    title: 'ثلاثة مسالك مقسّمة إلى مقاطع طولها 100 م.',
+    lead: 'يمثل كل شريط مقطعًا. يدل اللون على مستوى الخطر المقدّر؛ مرّر المؤشر أو تنقل بلوحة المفاتيح لقراءة التفاصيل.',
+    routes: {
+      RN1: { name: 'RN1', range: 'ن.ك 452+100 ← 494+800', desc: 'محور قابس – مدنين – بن قردان. منطقة تجرة الخطرة.' },
+      RN19: { name: 'RN19', range: 'ن.ك 0 ← 10+400', desc: 'العبور الحضري لمدنين، حضور كثيف للمترجلين.' },
+      RL941: { name: 'RL941', range: 'ن.ك 19+700 ← 29+400', desc: 'المنطقة السياحية بجربة، مفترقات دائرية بانحراف كبير.' },
+    },
+    segments: 'مقطع',
+    km: 'كم مفحوص',
+    risk: ['خطر منخفض', 'منخفض إلى متوسط', 'متوسط', 'متوسط إلى مرتفع', 'مرتفع'],
+    demo: 'توزيع توضيحي. التقييمات الحقيقية تأتي من فضاء الإدارة.',
+    segmentLabel: 'المقطع {n}، ن.ك {pk}، {risk}',
+  },
+  roles: {
+    eyebrow: 'فضاءان',
+    title: 'مصمّم لمن يقود ولمن يقرّر.',
+    driver: {
+      tag: 'سائق',
+      title: 'القيادة، الرصد، المساهمة',
+      body: 'بدء الجلسة بلمسة، تنبيهات صوتية عند الاقتراب من خطر، سجل وإحصائيات شخصية.',
+      points: ['كاميرا وGPS مباشرة', 'تنبيهات صوتية', 'سجل الرحلات'],
+      soon: 'متاح قريبًا',
+    },
+    admin: {
+      tag: 'مسؤول',
+      title: 'المصادقة، الترتيب، الاستثمار',
+      body: 'مؤشرات القيادة، قائمة المصادقة، إدارة الأدوار والتصدير لمكاتب الدراسات.',
+      points: ['لوحة قيادة آنية', 'مصادقة مرتبة', 'تصدير جغرافي'],
+      cta: 'فتح لوحة القيادة',
+    },
+  },
+  privacy: {
+    eyebrow: 'الخصوصية منذ التصميم',
+    title: 'ما يبقى على الهاتف يبقى على الهاتف.',
+    items: [
+      { icon: 'videocam_off', title: 'لا فيديو محفوظ', body: 'يُحلَّل بث الكاميرا في الذاكرة ثم يُتخلّى عنه.' },
+      { icon: 'blur_on', title: 'تمويه من المصدر', body: 'تُموَّه الوجوه واللوحات قبل أي إرسال.' },
+      { icon: 'fingerprint', title: 'بيانات مُستعارة', body: 'لا تحمل نتائج الرصد هوية السائق أبدًا.' },
+      { icon: 'admin_panel_settings', title: 'وصول حسب الدور', body: 'كل قراءة وإجراء مرخّص على الخادم.' },
+    ],
+  },
+  cta: {
+    title: 'لنجعل كل كيلومتر معطًى مفيدًا.',
+    body: 'ادخل إلى لوحة القيادة لمتابعة الرصد والمصادقة على الحالات غير المؤكدة وإعداد التصدير.',
+    primary: 'فتح فضاء الإدارة',
+    secondary: 'مراجعة طريقة العمل',
+  },
+  footer: {
+    tagline: 'رصد الأخطار الطرقية لولاية مدنين.',
+    rights: 'RoadSight · مشروع للسلامة المرورية',
+  },
+};
+
+export function landingCopy(locale: Locale): LandingCopy {
+  return locale === 'ar' ? ar : fr;
+}
