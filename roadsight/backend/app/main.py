@@ -131,7 +131,7 @@ def list_detections(classe: str | None = None, gravite: str | None = None, statu
     args.append(min(limit, 5000))
     return conn.execute(
         f"""SELECT d.id, d.classe, d.confiance, d.gravite, d.statut, d.horodatage, d.image_url,
-                   ST_Y(d.geom) AS lat, ST_X(d.geom) AS lon, s.route, s.pk_debut AS pk
+                   ST_Y(d.geom) AS lat, ST_X(d.geom) AS lon, s.route
             FROM detections d LEFT JOIN segments_100m s ON s.id=d.segment_id
             WHERE {' AND '.join(where)} ORDER BY d.horodatage DESC LIMIT %s""", args).fetchall()
 
@@ -154,41 +154,21 @@ def segments(usager: str = "voiture", user=Depends(current_user), conn=Depends(g
 
 
 # ---------- Exports (F11) ----------
-def _export_filters(classe: str | None, date_min: str | None):
-    where, args = ["TRUE"], []
-    if classe:
-        where.append("d.classe=%s"); args.append(classe)
-    if date_min:
-        where.append("d.horodatage >= %s"); args.append(date_min)
-    return " AND ".join(where), args
-
-
 @app.get("/export/detections.csv")
-def export_csv(classe: str | None = None, date_min: str | None = None,
-               user=Depends(require_role("admin")), conn=Depends(get_conn)):
-    where, args = _export_filters(classe, date_min)
+def export_csv(user=Depends(require_role("admin")), conn=Depends(get_conn)):
     rows = conn.execute(
-        f"""SELECT d.id, d.classe, d.confiance, d.gravite, d.statut, d.horodatage,
-                  ST_Y(d.geom) AS lat, ST_X(d.geom) AS lon, s.route, s.pk_debut AS pk, d.segment_id
-            FROM detections d LEFT JOIN segments_100m s ON s.id=d.segment_id
-            WHERE {where} ORDER BY d.horodatage DESC""", args).fetchall()
+        """SELECT d.id, d.classe, d.confiance, d.gravite, d.statut, d.horodatage,
+                  ST_Y(d.geom) AS lat, ST_X(d.geom) AS lon, d.segment_id FROM detections d""").fetchall()
     buf = io.StringIO()
-    w = csv.DictWriter(buf, fieldnames=list(rows[0].keys()) if rows else ["id"])
+    w = csv.DictWriter(buf, fieldnames=rows[0].keys() if rows else ["id"])
     w.writeheader(); w.writerows(rows)
     return Response(buf.getvalue(), media_type="text/csv")
 
 
 @app.get("/export/obstacles.geojson")
-def export_geojson(classe: str | None = None, date_min: str | None = None,
-                   user=Depends(require_role("admin")), conn=Depends(get_conn)):
-    where, args = ["TRUE"], []
-    if classe:
-        where.append("classe=%s"); args.append(classe)
-    if date_min:
-        where.append("derniere_vue >= %s"); args.append(date_min)
+def export_geojson(user=Depends(require_role("admin")), conn=Depends(get_conn)):
     rows = conn.execute(
-        f"""SELECT id, classe, nb_observations, segment_id, ST_AsGeoJSON(geom)::json AS g
-            FROM obstacles WHERE {' AND '.join(where)}""", args).fetchall()
+        """SELECT id, classe, nb_observations, segment_id, ST_AsGeoJSON(geom)::json AS g FROM obstacles""").fetchall()
     feats = [{"type": "Feature", "geometry": r["g"],
               "properties": {k: r[k] for k in ("id", "classe", "nb_observations", "segment_id")}} for r in rows]
     return Response(json.dumps({"type": "FeatureCollection", "features": feats}),
@@ -220,7 +200,7 @@ def admin_stats(user=Depends(require_role("admin")), conn=Depends(get_conn)):
 def admin_review(limit: int = 50, user=Depends(require_role("admin")), conn=Depends(get_conn)):
     return conn.execute(
         f"""SELECT d.id, d.classe, d.confiance, d.gravite, d.statut, d.horodatage, d.image_url,
-                   s.route, s.pk_debut AS pk
+                   s.route, s.pk_debut
             FROM detections d LEFT JOIN segments_100m s ON s.id=d.segment_id
             WHERE {PENDING} ORDER BY d.confiance ASC, d.horodatage DESC LIMIT %s""",
         (min(limit, 200),)).fetchall()
@@ -228,7 +208,7 @@ def admin_review(limit: int = 50, user=Depends(require_role("admin")), conn=Depe
 
 @app.get("/admin/users")    # F18
 def admin_users(user=Depends(require_role("admin")), conn=Depends(get_conn)):
-    return conn.execute("SELECT id, nom, email, role, (id = %s) AS est_moi FROM users ORDER BY id", (user["id"],)).fetchall()
+    return conn.execute("SELECT id, nom, email, role FROM users ORDER BY id").fetchall()
 
 
 @app.patch("/admin/users/{uid}/role")

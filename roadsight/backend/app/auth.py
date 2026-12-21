@@ -4,7 +4,6 @@ import jwt
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from .config import JWT_SECRET
-from .db import get_conn
 
 bearer = HTTPBearer()
 
@@ -22,17 +21,12 @@ def make_token(user_id: int, role: str) -> str:
                       JWT_SECRET, algorithm="HS256")
 
 
-def current_user(cred: HTTPAuthorizationCredentials = Depends(bearer), conn=Depends(get_conn)) -> dict:
+def current_user(cred: HTTPAuthorizationCredentials = Depends(bearer)) -> dict:
     try:
         p = jwt.decode(cred.credentials, JWT_SECRET, algorithms=["HS256"])
     except jwt.PyJWTError:
         raise HTTPException(401, "Session expirée, reconnectez-vous.")
-    # Le rôle est relu en base : une rétrogradation ou une suppression prend effet immédiatement,
-    # sans attendre l'expiration du jeton.
-    row = conn.execute("SELECT role FROM users WHERE id=%s", (int(p["sub"]),)).fetchone()
-    if not row:
-        raise HTTPException(401, "Compte introuvable, reconnectez-vous.")
-    return {"id": int(p["sub"]), "role": row["role"]}
+    return {"id": int(p["sub"]), "role": p["role"]}
 
 
 def require_role(*roles: str):
