@@ -1,5 +1,5 @@
 // Inférence YOLO (export ONNX Ultralytics : sortie [1, 4+nc, N]) dans le navigateur.
-export const CLASSES = ['nid_de_poule', 'fissure', 'debris', 'ralentisseur']; // même ordre que training/data.yaml
+export const CLASSES = ['nid_de_poule', 'fissure', 'debris', 'ralentisseur', 'obstacle_lateral', 'glissiere']; // même ordre que training/data.yaml
 const SIZE = 640;
 let session;
 const work = Object.assign(document.createElement('canvas'), { width: SIZE, height: SIZE });
